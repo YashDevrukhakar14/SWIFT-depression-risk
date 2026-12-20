@@ -39,7 +39,7 @@ def compute_engineered_features(row: dict) -> dict:
         else:
             bmi_cat = "obese"
     else:
-        bmi_cat = "normal"
+        bmi_cat = "unknown"
 
     if pd.notna(sbp):
         if sbp <= 120:
@@ -51,7 +51,7 @@ def compute_engineered_features(row: dict) -> dict:
         else:
             bp_cat = "stage2"
     else:
-        bp_cat = "normal"
+        bp_cat = "unknown"
 
     return {
         "height_m": height_m,
