@@ -1,4 +1,4 @@
-"""Clinical prediction engine with explainability and counterfactual guidance."""
+"""Research prediction engine with explainability and counterfactual guidance."""
 
 from __future__ import annotations
 

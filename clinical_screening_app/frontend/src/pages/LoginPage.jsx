@@ -53,13 +53,13 @@ export default function LoginPage() {
 
           <h2 className="auth-panel-tagline">Student Wellness, Elevated.</h2>
           <p className="auth-panel-sub">
-            AI-powered clinical screening for Major Depressive Disorder — designed for academic institutions.
+            Research-based depression-related risk estimation for student wellness — designed for academic research.
           </p>
 
           <div className="auth-stats">
             <span className="auth-stat-chip"><strong>ROC-AUC</strong> 0.7500</span>
             <span className="auth-stat-chip"><strong>Baseline</strong> LR</span>
-            <span className="auth-stat-chip"><strong>7</strong> Clinical Domains</span>
+            <span className="auth-stat-chip"><strong>7</strong> Research Domains</span>
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function LoginPage() {
 
           <h2 className="auth-title">Welcome back</h2>
           <p className="auth-desc">
-            Sign in to access your clinical depression screening dashboard.
+            Sign in to access the non-clinical research dashboard.
           </p>
 
           {error && <div className="auth-error">{error}</div>}
