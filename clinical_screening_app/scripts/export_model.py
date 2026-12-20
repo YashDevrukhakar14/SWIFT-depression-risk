@@ -9,7 +9,14 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, accuracy_score, balanced_accuracy_score
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    brier_score_loss,
+    f1_score,
+    matthews_corrcoef,
+    roc_auc_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, RobustScaler
@@ -75,19 +82,6 @@ def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
     return ColumnTransformer(transformers=transformers, remainder="drop")
 
 
-def optimize_threshold(y_true, proba):
-    best = None
-    for t in np.linspace(0.05, 0.95, 91):
-        pred = (proba >= t).astype(int)
-        f1 = f1_score(y_true, pred, zero_division=0)
-        acc = accuracy_score(y_true, pred)
-        bal = balanced_accuracy_score(y_true, pred)
-        tmetric = (f1 + bal + acc) / 3
-        if best is None or tmetric > best[0]:
-            best = (tmetric, t, f1, bal, acc)
-    return best
-
-
 DEPLOY_EXCLUDE_COLUMNS = [
     "Systolic blood pressure (mmHg)",
     "Diastolic blood pressure (mmHg)",
@@ -129,7 +123,16 @@ def main():
     pipeline.fit(X_train, y_train)
 
     proba = pipeline.predict_proba(X_test)[:, 1]
-    _, threshold, _, _, _ = optimize_threshold(y_test, proba)
+    threshold = 0.5
+    pred = (proba >= threshold).astype(int)
+    test_metrics = {
+        "roc_auc": float(roc_auc_score(y_test, proba)),
+        "accuracy": float(accuracy_score(y_test, pred)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_test, pred)),
+        "f1": float(f1_score(y_test, pred, zero_division=0)),
+        "brier_score": float(brier_score_loss(y_test, proba)),
+        "mcc": float(matthews_corrcoef(y_test, pred)),
+    }
 
     defaults = {}
     for col in X.columns:
@@ -141,9 +144,7 @@ def main():
 
     metadata = {
         "model_name": "Logistic Regression (Optuna-validated)",
-        "roc_auc": 0.7507,
-        "mcc": 0.2716,
-        "brier_score": 0.1828,
+        "test_metrics": test_metrics,
         "decision_threshold": float(threshold),
         "risk_threshold_percent": 61.0,
         "optuna_hyperparameter_bounds": {

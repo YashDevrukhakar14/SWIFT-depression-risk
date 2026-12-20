@@ -157,8 +157,11 @@ def health():
 @app.post("/api/predict_clinical")
 async def predict_clinical(payload: ClinicalInput):
     await asyncio.sleep(0.85)
-    result = predictor.predict(payload.model_dump())
-    return result
+    supplied = payload.model_dump(include=payload.model_fields_set)
+    try:
+        return predictor.predict(supplied)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/schema")

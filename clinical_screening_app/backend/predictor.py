@@ -31,6 +31,14 @@ YN_BOOL_FIELDS = {
     "anxiety_symptoms", "panic_attack_symptoms",
 }
 
+NUMERIC_FIELDS = {
+    "height_cm": (0.0, None),
+    "weight_kg": (0.0, None),
+    "systolic_blood_pressure_mmhg": (0.0, None),
+    "diastolic_blood_pressure_mmhg": (0.0, None),
+    "heart_rate_bpm": (0.0, None),
+}
+
 # Maps API field names → CSV column names
 COLUMN_MAP = {
     "gender":                           "Gender",
@@ -92,17 +100,36 @@ class ClinicalPredictor:
         self.defaults = self.metadata["defaults"]
 
     def _payload_to_row(self, payload: dict[str, Any]) -> dict[str, Any]:
-        row = dict(self.defaults)
+        missing = sorted(set(COLUMN_MAP).difference(payload))
+        if missing:
+            raise ValueError(f"Missing required inference fields: {', '.join(missing)}")
+
+        row: dict[str, Any] = {}
         for api_key, csv_col in COLUMN_MAP.items():
-            if api_key not in payload:
-                continue
             value = payload[api_key]
             if api_key in YN_BOOL_FIELDS:
                 row[csv_col] = _yes_no(value)
+                if not isinstance(value, bool):
+                    raise ValueError(f"Field '{api_key}' must be a boolean")
             elif api_key == "gender":
                 row[csv_col] = str(value).strip().lower()
+                if not row[csv_col]:
+                    raise ValueError("Field 'gender' must not be empty")
             else:
                 row[csv_col] = value
+
+            if api_key in NUMERIC_FIELDS:
+                if isinstance(value, bool):
+                    raise ValueError(f"Field '{api_key}' must be numeric")
+                try:
+                    numeric_value = float(value)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(f"Field '{api_key}' must be numeric") from exc
+                if not np.isfinite(numeric_value):
+                    raise ValueError(f"Field '{api_key}' must be finite")
+                minimum, maximum = NUMERIC_FIELDS[api_key]
+                if minimum is not None and numeric_value <= minimum:
+                    raise ValueError(f"Field '{api_key}' must be greater than {minimum}")
 
         # Derive "Irregular rhythm or unbalanced meals" from its components
         irr = row.get("Irregular rhythm of meals", "no")
@@ -122,7 +149,10 @@ class ClinicalPredictor:
         return row
 
     def _to_dataframe(self, row: dict[str, Any]) -> pd.DataFrame:
-        data = {col: row.get(col, self.defaults.get(col)) for col in self.feature_columns}
+        missing = [col for col in self.feature_columns if col not in row or row[col] is None]
+        if missing:
+            raise ValueError(f"Unable to construct required model features: {', '.join(missing)}")
+        data = {col: row[col] for col in self.feature_columns}
         return pd.DataFrame([data])
 
     def _transformed_vector(self, X: pd.DataFrame):
@@ -169,12 +199,12 @@ class ClinicalPredictor:
             "risk_zone": risk_zone,
             "risk_zone_label": risk_zone_label,
             "risk_zone_description": risk_zone_description,
-            "clinical_status": (
-                "High Clinical Probability of Active Depressive Symptoms"
+            "research_status": (
+                "Research estimate above configured threshold"
                 if high_risk else
-                "Low Clinical Probability of Active Depressive Symptoms"
+                "Research estimate below configured threshold"
             ),
-            "risk_label": "ELEVATED SYSTEMIC RISK" if high_risk else "LOW PROTOCOL RISK",
+            "risk_label": "ELEVATED RESEARCH RISK ESTIMATE" if high_risk else "LOWER RESEARCH RISK ESTIMATE",
             "engineered_features": {
                 "bmi": round(row.get("bmi", 0) or 0, 2),
                 "sbp_dbp_ratio": round(row.get("sbp_dbp_ratio", 0) or 0, 3),
@@ -182,11 +212,11 @@ class ClinicalPredictor:
                 "bmi_cat": row.get("bmi_cat"),
                 "bp_cat": row.get("bp_cat"),
             },
-            "calibration_metrics": {
-                "roc_auc": self.metadata["roc_auc"],
-                "mcc": self.metadata["mcc"],
-                "brier_score": self.metadata["brier_score"],
-            },
+            "calibration_metrics": self.metadata.get("test_metrics", {
+                "roc_auc": self.metadata.get("roc_auc"),
+                "mcc": self.metadata.get("mcc"),
+                "brier_score": self.metadata.get("brier_score"),
+            }),
             "explanation": explanation[:12],
             "logit_intercept": intercept,
             "logit_feature_shift": float(np.sum(contributions)),
@@ -195,10 +225,10 @@ class ClinicalPredictor:
 
     def _risk_zone(self, pct: float):
         if pct < 45.0:
-            return "green", "Green Zone", "Routine ambient screening with watchful monitoring."
+            return "green", "Green Zone", "Lower research estimate; monitor only as part of participant-led wellbeing support."
         if pct < self.risk_threshold_percent:
-            return "yellow", "Yellow Zone", "Sub-clinical watchlist: monitor lifestyle and wellbeing factors closely."
-        return "red", "Red Zone", "Active clinical referral required for follow-up assessment."
+            return "yellow", "Yellow Zone", "Intermediate research estimate; review uncertainty and encourage appropriate support."
+        return "red", "Red Zone", "Higher research estimate; output is not a diagnosis and should not trigger clinical decisions."
 
     def _display_name(self, name: str) -> str:
         n = name.replace("num__", "").replace("cat__", "").replace("_", " ")
