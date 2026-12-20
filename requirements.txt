@@ -25,3 +25,4 @@ lime==0.2.0.1
 # Visualization & Reporting
 matplotlib==3.9.1
 seaborn==0.13.2
+pytest==9.2.0

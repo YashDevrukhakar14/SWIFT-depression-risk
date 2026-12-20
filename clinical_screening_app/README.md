@@ -1,6 +1,7 @@
-# Clinical EHR Screening Application
+# Research Inference Prototype
 
-This local full-stack dashboard implements the manuscript prototype for the SWIFT multi-domain passive EHR screening model. It provides an interactive clinical interface for inference, explanation summaries, and counterfactual risk-reduction recommendations within a transparent research workflow.
+This local full-stack dashboard implements the manuscript prototype for the SWIFT multi-domain wellness risk-estimation model. It provides a research interface for inference and explanation summaries in a transparent workflow.
+It is not a clinical diagnostic or screening system.
 
 ## Reproducibility workflow
 

@@ -107,6 +107,19 @@ A single unified script executes the entire empirical analysis and outputs verif
 python reproduce_results.py
 ```
 
+### Validation
+
+After installing dependencies, run the focused engineering tests:
+
+```bash
+python -m pytest -q
+```
+
+The test suite covers binary target mapping, preprocessing feature stability,
+feature-name consistency, evaluation input validation, and inference payload
+validation. It does not retrain existing baseline models or overwrite
+`publication_results/` artifacts. Experiment scripts must be run explicitly.
+
 ### Execution Flow of `reproduce_results.py`:
 1. **Data Preprocessing & Feature Engineering:** Validates raw input, constructs derived indicators, and applies stratified 75/25 train-test split.
 2. **Primary Baseline Logistic Regression:** Trains $C=1.0$ balanced model and computes point estimates.

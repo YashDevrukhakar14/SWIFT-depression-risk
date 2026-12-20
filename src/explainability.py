@@ -22,6 +22,8 @@ def main():
     sample = features.sample(min(250, len(features)), random_state=42)
     transformed = model.named_steps["preprocess"].transform(sample)
     names = model.named_steps["preprocess"].get_feature_names_out()
+    if transformed.shape[1] != len(names):
+        raise RuntimeError("SHAP feature count does not match preprocessed feature names")
     explainer = shap.LinearExplainer(model.named_steps["model"], transformed)
     values = explainer(transformed)
     importance = pd.DataFrame({"feature": names, "mean_abs_shap": abs(values.values).mean(axis=0)})
