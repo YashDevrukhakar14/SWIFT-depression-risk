@@ -17,8 +17,8 @@ except ImportError:
     from predictor import ClinicalPredictor
 
 app = FastAPI(
-    title="SPIT SWIFT — Manuscript Clinical Screening Engine",
-    description="Multi-domain passive EHR screening model for depressive symptom risk estimation and reproducibility demonstration.",
+    title="SPIT SWIFT — Research Risk Estimation Engine",
+    description="Non-clinical student wellness risk estimation and reproducibility demonstration.",
     version="2.0.0",
 )
 

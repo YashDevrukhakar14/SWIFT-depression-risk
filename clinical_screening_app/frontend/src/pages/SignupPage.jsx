@@ -61,9 +61,9 @@ export default function SignupPage() {
             className="auth-hero-image"
           />
 
-          <h2 className="auth-panel-tagline">Join the Screening Network.</h2>
+          <h2 className="auth-panel-tagline">Join the Research Network.</h2>
           <p className="auth-panel-sub">
-            Register your institution account and start running evidence-based MDD screening assessments in minutes.
+            Register an account to explore reproducible student wellness risk estimates.
           </p>
 
           <div className="auth-stats">
@@ -90,7 +90,7 @@ export default function SignupPage() {
 
           <h2 className="auth-title">Create your account</h2>
           <p className="auth-desc">
-            Register to access the clinical depression screening dashboard.
+            Register to access the non-clinical research dashboard.
           </p>
 
           {error && <div className="auth-error">{error}</div>}
