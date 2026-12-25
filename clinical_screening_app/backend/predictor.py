@@ -9,6 +9,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 from sklearn.pipeline import Pipeline
 
 try:
@@ -92,6 +93,16 @@ class ClinicalPredictor:
         self.pipeline: Pipeline = joblib.load(ARTIFACTS_DIR / "clinical_model.joblib")
         with open(ARTIFACTS_DIR / "model_metadata.json", encoding="utf-8") as f:
             self.metadata = json.load(f)
+            training_versions = self.metadata.get("training_versions")
+            if training_versions:
+                artifact_sklearn = training_versions.get("scikit_learn")
+                if artifact_sklearn and artifact_sklearn != sklearn.__version__:
+                    raise RuntimeError(
+                        "SWIFT model/installation mismatch: artifact was trained with "
+                        f"scikit-learn {artifact_sklearn}, but runtime uses "
+                        f"scikit-learn {sklearn.__version__}. Install the pinned "
+                        "requirements before running the prototype."
+                    )
         self.threshold = float(self.metadata["decision_threshold"])
         self.risk_threshold_percent = float(
             self.metadata.get("risk_threshold_percent", self.threshold * 100.0)

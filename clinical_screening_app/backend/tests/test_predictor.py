@@ -2,6 +2,9 @@ import sys
 from pathlib import Path
 import json
 
+import pytest
+import sklearn
+
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from predictor import ClinicalPredictor, COLUMN_MAP, YN_BOOL_FIELDS
@@ -51,3 +54,9 @@ def test_predictor_rejects_missing_fields():
         assert "Missing required inference fields" in str(exc)
     else:
         raise AssertionError("Missing fields were silently substituted")
+
+
+def test_predictor_rejects_incompatible_sklearn(monkeypatch):
+    monkeypatch.setattr(sklearn, "__version__", "0.0.0")
+    with pytest.raises(RuntimeError, match="model/installation mismatch"):
+        ClinicalPredictor()

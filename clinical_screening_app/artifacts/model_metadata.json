@@ -1,5 +1,8 @@
 {
   "model_name": "Baseline Logistic Regression (C = 1.0, balanced)",
+  "training_versions": {
+    "scikit_learn": "1.8.0"
+  },
   "roc_auc": 0.75,
   "mcc": 0.2716,
   "brier_score": 0.1828,

@@ -6,6 +6,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -144,6 +145,12 @@ def main():
 
     metadata = {
         "model_name": "Logistic Regression (Optuna-validated)",
+        "training_versions": {
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "joblib": joblib.__version__,
+        },
         "test_metrics": test_metrics,
         "decision_threshold": float(threshold),
         "risk_threshold_percent": 61.0,
