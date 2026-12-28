@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "name": "Example Reviewer",
+      "username": "reviewer_example",
+      "email": "reviewer@example.edu",
+      "password_hash": "REPLACE_WITH_SHA256_HASH_FOR_LOCAL_DEMO_ONLY"
+    }
+  ]
+}

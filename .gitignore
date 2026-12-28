@@ -9,6 +9,17 @@ superset-venv/
 
 .env
 .env.*
+!.env.example
+
+# Local secrets, certificates, and mock auth stores
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+id_rsa*
+clinical_screening_app/backend/users.json
+prototype/backend/users.json
 
 data/database_majorproj.csv
 *.xlsx
